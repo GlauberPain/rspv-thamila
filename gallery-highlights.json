@@ -1,0 +1,47 @@
+{
+	"generatedAt": "2026-12-30T19:32:45.123Z",
+	"method": "clip-vit-b32 + sharp-laplacian-exposure + exifr-burst-mmr",
+	"albums": {
+		"festa": {
+			"totalScanned": 376,
+			"uniqueClusters": 61,
+			"highlights": [
+				"IMG_4911.jpg",
+				"IMG_4964.jpg",
+				"IMG_4993.jpg",
+				"IMG_5017.jpg",
+				"IMG_5156.jpg",
+				"IMG_5172.jpg",
+				"IMG_5177.jpg",
+				"IMG_5188.jpg",
+				"IMG_5208.jpg",
+				"IMG_4288.jpg",
+				"IMG_4339.jpg",
+				"IMG_4345.jpg",
+				"IMG_4532.jpg",
+				"IMG_4727.jpg",
+				"IMG_4801.jpg",
+				"IMG_4803.jpg",
+				"IMG_4814.jpg",
+				"IMG_4821.jpg",
+				"IMG_4906.jpg",
+				"IMG_5148.jpg",
+				"IMG_5228.jpg",
+				"IMG_5230.jpg",
+				"IMG_5264.jpg",
+				"IMG_5309.jpg",
+				"IMG_5319.jpg",
+				"IMG_5378.jpg",
+				"IMG_5475.jpg",
+				"IMG_5501.jpg",
+				"IMG_5524.jpg",
+				"IMG_5595.jpg"
+			]
+		},
+		"colacao": {
+			"totalScanned": 0,
+			"uniqueClusters": 0,
+			"highlights": []
+		}
+	}
+}

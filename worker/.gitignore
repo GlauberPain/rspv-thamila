@@ -1,0 +1,4 @@
+.secrets*.json
+.cloudflare/
+node_modules/
+dist/

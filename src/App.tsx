@@ -1,179 +1,26 @@
-import { useEffect, useState } from "react";
-import perfilImage from "./assets/centro.svg";
-import esquerdaImage from "./assets/esquerda.svg";
-import direitaImage from "./assets/direita.svg";
-import { C } from "./components/Constants";
+import { useCallback, useEffect, useState } from "react";
+import { C, EVENT_DATE } from "./components/Constants";
 import type { Companion, AppState } from "./components/Constants";
 import { Heart, Sparkle, GradCap, Stethoscope, Caduceus, LaurelLeft, LaurelRight, DiplomaIcon } from "./components/Icons";
 import { Countdown } from "./components/Countdown";
 import { ConfirmationCard } from "./components/ConfirmationCard";
+import { MainPhotoPlaceholder } from "./components/MainPhotoPlaceholder";
+import { Footer } from "./components/Footer";
+import { AdminModerationPage } from "./components/gallery/AdminModerationPage";
+import { GalleryHero } from "./components/gallery/GalleryHero";
+import { GallerySection } from "./components/gallery/GallerySection";
 import { capitalizeWords, maskPhone } from "./utils";
+import { invalidateGalleryCache } from "./services/galleryService";
+import {
+	clearSavedAdminToken,
+	fetchAdminProfile,
+	fetchPendingSubmissions,
+	getSavedAdminToken,
+} from "./services/uploadAdminService";
 import { createConfirmation, getConfirmationByUuid } from "./services/rsvpService";
 import { clearRsvpUuid, getSavedRsvpUuid, saveRsvpUuid } from "./services/rsvpStorage";
+import type { AdminUser } from "./types/gallery";
 import type { ConfirmationResponse } from "./types/rsvp";
-
-// ─── Photo placeholder ────────────────────────────────────────────────────────
-
-function MainPhotoPlaceholder() {
-	return (
-		<div
-			style={{
-				position: "relative",
-				width: "100%",
-				maxWidth: 340,
-				margin: "0 auto",
-			}}
-		>
-			{/* Grad cap floating above */}
-			<div
-				style={{
-					position: "absolute",
-					top: -32,
-					right: 24,
-					zIndex: 3,
-					transform: "rotate(8deg)",
-				}}
-			>
-				<GradCap size={48} />
-			</div>
-
-			{/* Pink sparkle top-left */}
-			<Sparkle
-				size={18}
-				color={C.pink}
-				style={{ position: "absolute", top: 12, left: -4, zIndex: 3 }}
-			/>
-
-			{/* Small heart top-right */}
-			<Heart
-				size={14}
-				color={C.red}
-				style={{
-					position: "absolute",
-					top: 6,
-					right: 6,
-					zIndex: 3,
-					opacity: 0.7,
-				}}
-			/>
-
-			{/* Main portrait frame */}
-			<div
-				aria-label="Espaço para foto principal da formanda"
-				style={{
-					width: "100%",
-					paddingBottom: "133%",
-					position: "relative",
-					borderRadius: "180px 180px 28px 28px",
-					background:
-						"linear-gradient(170deg, #FCE8EF 0%, #F9DCEA 40%, #F4D2E4 100%)",
-					border: `2px solid ${C.pink}`,
-					overflow: "hidden",
-					boxShadow:
-						"8px 16px 48px rgba(153,20,33,0.14), 0 2px 8px rgba(244,126,153,0.2)",
-				}}
-			>
-				<img
-					src={perfilImage}
-					alt="Foto de perfil"
-					style={{
-						width: "100%",
-						height: "100%",
-						objectFit: "cover",
-						position: "absolute",
-						top: 0,
-						left: 0,
-					}}
-				/>
-				{/* Inner soft vignette */}
-				<div
-					style={{
-						position: "absolute",
-						inset: 0,
-						background:
-							"radial-gradient(ellipse at 50% 85%, rgba(244,126,153,0.12) 0%, transparent 70%)",
-						pointerEvents: "none",
-					}}
-				/>
-			</div>
-
-			{/* Secondary photo — sage circle, left */}
-			<div
-				aria-label="Espaço para foto secundária"
-				style={{
-					position: "absolute",
-					top: 72,
-					left: -56,
-					width: 88,
-					height: 88,
-					borderRadius: "50%",
-					background: "linear-gradient(135deg, #E3F2ED 0%, #D0EAE2 100%)",
-					border: `2.5px solid ${C.sage}`,
-					display: "flex",
-					alignItems: "center",
-					justifyContent: "center",
-					boxShadow: "0 4px 18px rgba(50,123,100,0.18)",
-					zIndex: 2,
-					overflow: "hidden",
-				}}
-			>
-				<img
-					src={esquerdaImage}
-					alt="Foto secundária esquerda"
-					style={{
-						width: "100%",
-						height: "100%",
-						objectFit: "cover",
-					}}
-				/>
-			</div>
-
-			{/* Secondary photo — pink rounded square, right, rotated */}
-			<div
-				aria-label="Espaço para foto secundária"
-				style={{
-					position: "absolute",
-					bottom: 48,
-					right: -44,
-					width: 76,
-					height: 76,
-					borderRadius: 14,
-					background: "linear-gradient(135deg, #FDE8F0 0%, #FBD8E8 100%)",
-					border: `2.5px solid ${C.pink}`,
-					display: "flex",
-					alignItems: "center",
-					justifyContent: "center",
-					boxShadow: "0 4px 14px rgba(244,126,153,0.22)",
-					transform: "rotate(6deg)",
-					zIndex: 2,
-					overflow: "hidden",
-				}}
-			>
-				<img
-					src={direitaImage}
-					alt="Foto secundária direita"
-					style={{
-						width: "100%",
-						height: "100%",
-						objectFit: "cover",
-					}}
-				/>
-			</div>
-
-			{/* Stethoscope bottom-left */}
-			<Stethoscope
-				size={28}
-				style={{
-					position: "absolute",
-					bottom: 6,
-					left: -12,
-					opacity: 0.65,
-					zIndex: 3,
-				}}
-			/>
-		</div>
-	);
-}
 
 // ─── Input field ──────────────────────────────────────────────────────────────
 
@@ -1396,52 +1243,78 @@ function SuccessPage({
 	);
 }
 
-// ─── Footer ───────────────────────────────────────────────────────────────────
-
-function Footer() {
-	return (
-		<footer
-			style={{
-				padding: "40px 24px",
-				background: C.black,
-				textAlign: "center",
-			}}
-		>
-			<div
-				style={{
-					display: "flex",
-					justifyContent: "center",
-					gap: 12,
-					marginBottom: 16,
-				}}
-			>
-				<Heart size={12} color={C.pink} style={{ opacity: 0.55 }} />
-				<Sparkle size={10} color={C.red} style={{ opacity: 0.45 }} />
-				<Heart size={12} color={C.pink} style={{ opacity: 0.55 }} />
-			</div>
-			<p
-				style={{
-					fontFamily: "'Bree Serif', serif",
-					fontSize: 13,
-					color: "rgba(255,255,255,0.35)",
-					letterSpacing: "0.06em",
-				}}
-			>
-				Formatura de Medicina · Thamila Oliveira da Silva · 2026
-			</p>
-		</footer>
-	);
-}
-
 // ─── App root ─────────────────────────────────────────────────────────────────
 
+type RouteMode = "gallery" | "rsvp" | "admin";
+
+function getRouteModeFromUrl(): RouteMode {
+	const params = new URLSearchParams(window.location.search);
+	const viewOverride = params.get("view");
+	if (viewOverride === "admin") return "admin";
+	if (viewOverride === "rsvp") return "rsvp";
+	if (viewOverride === "galeria" || viewOverride === "gallery") return "gallery";
+	return Date.now() >= EVENT_DATE.getTime() ? "gallery" : "rsvp";
+}
+
 export default function App() {
+	const [routeMode, setRouteMode] = useState<RouteMode>(getRouteModeFromUrl);
+	const [adminSession, setAdminSession] = useState<{ user: AdminUser; pendingCount: number } | null>(null);
+	const [galleryRefreshKey, setGalleryRefreshKey] = useState(0);
 	const [appState, setAppState] = useState<AppState>(() =>
 		getSavedRsvpUuid() ? "checking" : "rsvp",
 	);
 	const [confirmation, setConfirmation] = useState<ConfirmationResponse | null>(null);
 
 	useEffect(() => {
+		function handlePopState() {
+			setRouteMode(getRouteModeFromUrl());
+		}
+		window.addEventListener("popstate", handlePopState);
+		return () => window.removeEventListener("popstate", handlePopState);
+	}, []);
+
+	useEffect(() => {
+		if (routeMode === "admin") {
+			document.title = "Moderação · Galeria da Formatura";
+		} else if (routeMode === "gallery") {
+			document.title = "Galeria da Formatura · Thamila Oliveira da Silva";
+		} else {
+			document.title = "Confirmação de Presença da Formatura da Thamila";
+		}
+	}, [routeMode]);
+
+	const refreshAdminSession = useCallback(() => {
+		const token = getSavedAdminToken();
+		if (!token) {
+			return;
+		}
+
+		Promise.all([
+			fetchAdminProfile(token),
+			fetchPendingSubmissions(token),
+		])
+			.then(([user, pending]) => {
+				setAdminSession({ user, pendingCount: pending.length });
+			})
+			.catch(() => {
+				clearSavedAdminToken();
+				setAdminSession(null);
+			});
+	}, []);
+
+	useEffect(() => {
+		if (routeMode !== "gallery") return;
+		const timer = window.setTimeout(() => {
+			refreshAdminSession();
+		}, 0);
+		return () => window.clearTimeout(timer);
+	}, [refreshAdminSession, routeMode]);
+
+	useEffect(() => {
+		if (routeMode !== "rsvp") {
+			return;
+		}
+
 		const savedUuid = getSavedRsvpUuid();
 
 		if (!savedUuid) {
@@ -1471,10 +1344,72 @@ export default function App() {
 		return () => {
 			cancelled = true;
 		};
+	}, [routeMode]);
+
+	const navigateToAdmin = useCallback(() => {
+		if (window.location.search !== "?view=admin") {
+			window.history.pushState({}, "", "?view=admin");
+		}
+		setRouteMode("admin");
+		window.scrollTo({ top: 0 });
+	}, []);
+
+	const navigateToGallery = useCallback(() => {
+		if (window.location.search) {
+			window.history.pushState({}, "", window.location.pathname);
+		}
+		setRouteMode("gallery");
+		window.scrollTo({ top: 0 });
+	}, []);
+
+	const handleAdminSessionChange = useCallback(
+		(user: AdminUser | null, pendingCount: number) => {
+			setAdminSession(user ? { user, pendingCount } : null);
+		},
+		[],
+	);
+
+	const handleAdminLoginSuccess = useCallback(
+		(user: AdminUser, pendingCount: number) => {
+			setAdminSession({ user, pendingCount });
+			navigateToAdmin();
+		},
+		[navigateToAdmin],
+	);
+
+	const handleApprovedItem = useCallback(() => {
+		invalidateGalleryCache();
+		setGalleryRefreshKey((prev) => prev + 1);
 	}, []);
 
 	function handleRsvpSuccess() {
 		setAppState("success");
+	}
+
+	if (routeMode === "admin") {
+		return (
+			<AdminModerationPage
+				onBackToGallery={navigateToGallery}
+				onAdminSessionChange={handleAdminSessionChange}
+				onApprovedItem={handleApprovedItem}
+			/>
+		);
+	}
+
+	if (routeMode === "gallery") {
+		return (
+			<div>
+				<GalleryHero />
+				<GallerySection
+					adminSession={adminSession}
+					externalRefreshKey={galleryRefreshKey}
+					onOpenAdminPage={navigateToAdmin}
+					onAdminLoginSuccess={handleAdminLoginSuccess}
+					onRefreshAdminPending={refreshAdminSession}
+				/>
+				<Footer />
+			</div>
+		);
 	}
 
 	if (appState === "success") {

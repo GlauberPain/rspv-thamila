@@ -29,9 +29,190 @@ body {
 }
 
 ::-webkit-scrollbar {
-  width: 0;
+  width: 9px;
+}
+
+::-webkit-scrollbar-track {
+  background: #fff0f5;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #c9687a;
+  border-radius: 999px;
+  border: 2px solid #fff0f5;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #991421;
 }
 
 input::placeholder {
   color: rgba(134, 126, 122, 0.45);
+}
+
+@keyframes galleryFadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes slideInFromRight {
+  from {
+    opacity: 0;
+    transform: translateX(36px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0) scale(1);
+  }
+}
+
+@keyframes slideInFromLeft {
+  from {
+    opacity: 0;
+    transform: translateX(-36px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0) scale(1);
+  }
+}
+
+@keyframes shimmerPulse {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+@keyframes modalBackdropIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes modalImageIn {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes bounceGentle {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(6px);
+  }
+}
+
+@keyframes spinSlow {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.gallery-fade-up {
+  animation: galleryFadeUp 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.carousel-enter-next {
+  animation: slideInFromRight 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.carousel-enter-prev {
+  animation: slideInFromLeft 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.carousel-enter-fade {
+  animation: modalImageIn 0.36s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.gallery-shimmer {
+  background: linear-gradient(
+    90deg,
+    #fce8ef 25%,
+    #fff6f9 50%,
+    #fce8ef 75%
+  );
+  background-size: 200% 100%;
+  animation: shimmerPulse 1.6s ease-in-out infinite;
+}
+
+.gallery-shimmer-dark {
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.05) 25%,
+    rgba(244, 126, 153, 0.14) 50%,
+    rgba(255, 255, 255, 0.05) 75%
+  );
+  background-size: 200% 100%;
+  animation: shimmerPulse 1.6s ease-in-out infinite;
+}
+
+.gallery-card {
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.28s ease;
+}
+
+.gallery-card:hover {
+  transform: translateY(-4px);
+  border-color: #f47e99;
+  box-shadow: 0 14px 34px rgba(153, 20, 33, 0.14), 0 4px 12px rgba(244, 126, 153, 0.18);
+}
+
+.gallery-card:hover .gallery-card-img {
+  transform: scale(1.045);
+}
+
+.gallery-card:hover .gallery-card-overlay {
+  opacity: 1;
+}
+
+.gallery-bounce-gentle {
+  animation: bounceGentle 1.9s ease-in-out infinite;
+}
+
+.gallery-modal-backdrop {
+  animation: modalBackdropIn 0.24s ease-out both;
+}
+
+.gallery-spinner {
+  animation: spinSlow 0.85s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gallery-fade-up,
+  .carousel-enter-next,
+  .carousel-enter-prev,
+  .carousel-enter-fade,
+  .gallery-shimmer,
+  .gallery-shimmer-dark,
+  .gallery-bounce-gentle,
+  .gallery-modal-backdrop,
+  .gallery-spinner {
+    animation: none !important;
+  }
+
+  .gallery-card,
+  .gallery-card-img,
+  .gallery-card-overlay {
+    transition: none !important;
+  }
 }
